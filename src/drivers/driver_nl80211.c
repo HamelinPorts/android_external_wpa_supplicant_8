@@ -7240,9 +7240,10 @@ static int nl80211_connect_common(struct wpa_driver_nl80211_data *drv,
 				os_memcpy(combined + copied, sprd_sae_ie,
 					  sprd_sae_ie_len);
 				combined_len = copied + sprd_sae_ie_len;
-				wpa_hexdump(MSG_DEBUG,
-					    "nl80211: SPRD vendor SAE IE",
-					    sprd_sae_ie, sprd_sae_ie_len);
+				/* The IE carries the SAE passphrase */
+				wpa_hexdump_key(MSG_DEBUG,
+						"nl80211: SPRD vendor SAE IE",
+						sprd_sae_ie, sprd_sae_ie_len);
 				os_free(sprd_sae_ie);
 				if (nla_put(msg, NL80211_ATTR_IE, combined_len,
 					    combined)) {

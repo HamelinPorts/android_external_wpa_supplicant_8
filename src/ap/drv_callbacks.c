@@ -335,8 +335,8 @@ static int sprd_install_ap_sae_pmk(struct hostapd_data *hapd,
 		   MACSTR, MAC2STR(addr));
 	wpa_hexdump_key(MSG_DEBUG, "SPRD SAE PMK:", pmk,
 			SPRD_AP_SAE_RESULT_PMK_LEN);
-	wpa_hexdump(MSG_DEBUG, "SPRD SAE PMKID:", pmkid,
-		    SPRD_AP_SAE_RESULT_PMKID_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "SPRD SAE PMKID:", pmkid,
+			SPRD_AP_SAE_RESULT_PMKID_LEN);
 	return wpa_auth_pmksa_add_sae(hapd->wpa_auth, addr,
 				      pmk, SPRD_AP_SAE_RESULT_PMK_LEN, pmkid,
 				      WPA_KEY_MGMT_SAE, false);

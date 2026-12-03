@@ -2294,23 +2294,13 @@ static void nl80211_new_station_event(struct wpa_driver_nl80211_data *drv,
 		if (tb[NL80211_ATTR_IE]) {
 			req_ies = nla_data(tb[NL80211_ATTR_IE]);
 			req_ies_len = nla_len(tb[NL80211_ATTR_IE]);
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+			/* sprdwl_ng embeds the SAE PMK + PMKID here */
+			wpa_hexdump_key(MSG_DEBUG, "nl80211: Assoc Req IEs",
+					req_ies, req_ies_len);
+#else
 			wpa_hexdump(MSG_DEBUG, "nl80211: Assoc Req IEs",
 				    req_ies, req_ies_len);
-#ifdef CONFIG_DRIVER_NL80211_SPRD
-			/* DIAGNOSTIC: dump in 32-byte chunks to dodge logcat
-			 * line truncation while we verify the SPRD AP-side
-			 * SAE PMK delivery format (`dd ?? 40 45 DA 04 …`). */
-			{
-				size_t off;
-				for (off = 0; off < req_ies_len; off += 32) {
-					size_t n = req_ies_len - off;
-					if (n > 32)
-						n = 32;
-					wpa_hexdump(MSG_DEBUG,
-						    "nl80211: SPRD Assoc Req IEs chunk",
-						    req_ies + off, n);
-				}
-			}
 #endif /* CONFIG_DRIVER_NL80211_SPRD */
 		}
 
@@ -3379,8 +3369,8 @@ static int sprd_install_sae_pmk(struct wpa_driver_nl80211_data *drv,
 		   src, MAC2STR(drv->bssid));
 	wpa_hexdump_key(MSG_DEBUG, "nl80211: SPRD SAE PMK", pmk,
 			SPRD_SAE_RESULT_PMK_LEN);
-	wpa_hexdump(MSG_DEBUG, "nl80211: SPRD SAE PMKID", pmkid,
-		    SPRD_SAE_RESULT_PMKID_LEN);
+	wpa_hexdump_key(MSG_DEBUG, "nl80211: SPRD SAE PMKID", pmkid,
+			SPRD_SAE_RESULT_PMKID_LEN);
 
 	wpa_sm_set_pmk(sm, pmk, SPRD_SAE_RESULT_PMK_LEN, pmkid, drv->bssid);
 	return 1;
@@ -3629,7 +3619,13 @@ static void nl80211_vendor_event(struct i802_bss *bss, struct nlattr **tb)
 	if (tb[NL80211_ATTR_VENDOR_DATA]) {
 		data = nla_data(tb[NL80211_ATTR_VENDOR_DATA]);
 		len = nla_len(tb[NL80211_ATTR_VENDOR_DATA]);
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+		/* May carry the SPRD SAE result (PMK + PMKID) */
+		wpa_hexdump_key(MSG_MSGDUMP, "nl80211: Vendor data",
+				data, len);
+#else
 		wpa_hexdump(MSG_MSGDUMP, "nl80211: Vendor data", data, len);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
 	}
 
 	wiphy_idx = nl80211_get_wiphy_index(drv->first_bss);

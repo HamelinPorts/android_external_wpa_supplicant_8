@@ -3487,12 +3487,24 @@ static int wpa_supplicant_event_associnfo(struct wpa_supplicant *wpa_s,
 #endif /* CONFIG_SME */
 #endif /* CONFIG_SAE */
 	bssid_known = wpa_drv_get_bssid(wpa_s, bssid) == 0;
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+	/* sprdwl_ng puts SAE key material into these IE buffers */
+	if (data->assoc_info.req_ies)
+		wpa_hexdump_key(MSG_DEBUG, "req_ies", data->assoc_info.req_ies,
+				data->assoc_info.req_ies_len);
+	if (data->assoc_info.resp_ies)
+		wpa_hexdump_key(MSG_DEBUG, "resp_ies",
+				data->assoc_info.resp_ies,
+				data->assoc_info.resp_ies_len);
+#else
 	if (data->assoc_info.req_ies)
 		wpa_hexdump(MSG_DEBUG, "req_ies", data->assoc_info.req_ies,
 			    data->assoc_info.req_ies_len);
-	if (data->assoc_info.resp_ies) {
+	if (data->assoc_info.resp_ies)
 		wpa_hexdump(MSG_DEBUG, "resp_ies", data->assoc_info.resp_ies,
 			    data->assoc_info.resp_ies_len);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
+	if (data->assoc_info.resp_ies) {
 #ifdef CONFIG_TDLS
 		wpa_tdls_assoc_resp_ies(wpa_s->wpa, data->assoc_info.resp_ies,
 					data->assoc_info.resp_ies_len);
