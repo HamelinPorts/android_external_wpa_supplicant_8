@@ -3251,8 +3251,14 @@ static int wpa_supplicant_use_own_rsne_params(struct wpa_supplicant *wpa_s,
 	while (p && l >= 2) {
 		len = p[1] + 2;
 		if (len > l) {
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+			/* May be a cut-off SPRD SAE secret IE */
+			wpa_hexdump_key(MSG_DEBUG,
+					"Truncated IE in assoc_info", p, l);
+#else
 			wpa_hexdump(MSG_DEBUG, "Truncated IE in assoc_info",
 				    p, l);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
 			break;
 		}
 		if (((p[0] == WLAN_EID_VENDOR_SPECIFIC && p[1] >= 6 &&
@@ -3272,9 +3278,16 @@ static int wpa_supplicant_use_own_rsne_params(struct wpa_supplicant *wpa_s,
 		return 0;
 	}
 
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+	/* The tail of req_ies may hold the SPRD SAE passphrase IE */
+	wpa_hexdump_key(MSG_DEBUG,
+			"WPA: Update cipher suite selection based on IEs in driver-generated WPA/RSNE in AssocReq",
+			p, l);
+#else
 	wpa_hexdump(MSG_DEBUG,
 		    "WPA: Update cipher suite selection based on IEs in driver-generated WPA/RSNE in AssocReq",
 		    p, l);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
 
 	/* Update proto from (Re)Association Request frame info */
 	wpa_s->wpa_proto = ie.proto;
@@ -3598,8 +3611,14 @@ static int wpa_supplicant_event_associnfo(struct wpa_supplicant *wpa_s,
 	while (p && l >= 2) {
 		len = p[1] + 2;
 		if (len > l) {
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+			/* May be a cut-off SPRD SAE secret IE */
+			wpa_hexdump_key(MSG_DEBUG,
+					"Truncated IE in assoc_info", p, l);
+#else
 			wpa_hexdump(MSG_DEBUG, "Truncated IE in assoc_info",
 				    p, l);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
 			break;
 		}
 		if (!found &&
@@ -3806,8 +3825,14 @@ no_pfs:
 	while (p && l >= 2) {
 		len = p[1] + 2;
 		if (len > l) {
+#ifdef CONFIG_DRIVER_NL80211_SPRD
+			/* May be a cut-off SPRD SAE secret IE */
+			wpa_hexdump_key(MSG_DEBUG,
+					"Truncated IE in assoc_info", p, l);
+#else
 			wpa_hexdump(MSG_DEBUG, "Truncated IE in assoc_info",
 				    p, l);
+#endif /* CONFIG_DRIVER_NL80211_SPRD */
 			break;
 		}
 		if (p[0] == WLAN_EID_MOBILITY_DOMAIN &&
